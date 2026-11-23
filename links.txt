@@ -44,7 +44,7 @@ link    .claude/REVIEW.md
 link    .claude/RTK.md
 link    .claude/SPEC.md
 link    .claude/statusline-command.sh
-# 自作スキルとそのエージェントは別リポジトリ claude-skills の install.sh がリンクする
+# 自作スキルとそのエージェントは別リポジトリ claude-skills の install.sh がプラグインとして入れる
 each    .claude/hooks
 each    .claude/themes
 compose .claude/settings.json          claude-settings.json
@@ -69,7 +69,7 @@ link    .claude-personal/RTK.md                  .claude/RTK.md
 link    .claude-personal/SPEC.md                 .claude/SPEC.md
 link    .claude-personal/statusline-command.sh   .claude/statusline-command.sh
 link    .claude-personal/themes/vivid.json       .claude/themes/vivid.json
-# エージェントは claude-skills の install.sh が主プロファイルに張るので、ディレクトリごと主プロファイルを指す
+# 手で置いたエージェントは、ディレクトリごと主プロファイルを指して共有する（自作のものはプラグインで、プロファイルごとに入れる）
 alias   .claude-personal/agents                  .claude/agents
 
 # 外部スキル: 本体は管理せず、一覧だけを持つ

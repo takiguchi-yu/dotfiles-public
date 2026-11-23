@@ -18,7 +18,7 @@ cd ~/git/private/dotfiles-public
 4. リンク先に実体があれば `~/.local/state/dotfiles/backup/<日時>/` に退避する
 5. `home-manager switch --impure` で、`links.txt` の設定をリポジトリへのリンクにする
 6. 合成ファイル（`settings.json` など）を、公開分とローカル設定から生成する
-7. 自作スキル [claude-skills](https://github.com/takiguchi-yu/claude-skills) を clone し（無ければ、確認のうえ）、その `install.sh` でリンクする
+7. 自作スキル [claude-skills](https://github.com/takiguchi-yu/claude-skills) を clone し（無ければ、確認のうえ）、その `install.sh` でプラグインとして主・個人の両プロファイルに入れる（マーケットプレイスの登録はローカル設定に書く）
 8. このリポジトリの commit 前検査（lefthook + gitleaks）を有効にする
 9. 確認のうえ、`Brewfile` のパッケージとアプリを `brew bundle` で入れる（Homebrew が無ければ飛ばす。先に [https://brew.sh](https://brew.sh) の .pkg で入れておく）
 10. 確認のうえ、外部スキルを `.agents/.skill-lock.json` から入れ直す（`--no-skills` で飛ばす）

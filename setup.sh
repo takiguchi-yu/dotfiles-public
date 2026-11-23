@@ -195,14 +195,37 @@ restore_external_skills() {
 }
 
 # --- 6. 自作スキル -----------------------------------------------------------
-# 自作スキルとそのエージェントは別リポジトリ claude-skills にある。リンクはその install.sh が張る。
+# 自作スキルとそのエージェントは別リポジトリ claude-skills にあり、その install.sh がプラグインとして入れる。
+# マーケットプレイスの登録はホームのパスを含むので、主プロファイルの分はローカル設定に書く（ADR 0002）。
+# ローカル設定への書き込みは compose_all より前に行う（prepare_claude_skills）。合成した settings.json と
+# install.sh が書く分が一致するので「取り込んでいない変更」にならず、消したプラグインの鍵も合成で消える。
 CLAUDE_SKILLS_DIR="${CLAUDE_SKILLS_DIR:-$HOME/git/private/claude-skills}"
-install_claude_skills() {
+prepare_claude_skills() {
   if [ ! -d "$CLAUDE_SKILLS_DIR" ]; then
     confirm "自作スキル（claude-skills）を $CLAUDE_SKILLS_DIR に clone しますか" || return 0
     git clone https://github.com/takiguchi-yu/claude-skills.git "$CLAUDE_SKILLS_DIR"
   fi
+  write_claude_skills_overlay
+}
+write_claude_skills_overlay() {
+  local overlay="$LOCAL_DIR/claude-settings.json" market="$CLAUDE_SKILLS_DIR/.claude-plugin/marketplace.json"
+  mkdir -p "$LOCAL_DIR"
+  [ -f "$overlay" ] || echo '{}' >"$overlay"
+  jq --arg path "$CLAUDE_SKILLS_DIR" --slurpfile m "$market" '
+    .extraKnownMarketplaces["claude-skills"] = {source: {source: "directory", path: $path}}
+    | .enabledPlugins = (((.enabledPlugins // {}) | with_entries(select(.key | endswith("@claude-skills") | not))) + ([$m[0].plugins[].name | {key: "\(.)@claude-skills", value: true}] | from_entries))
+  ' "$overlay" >"$overlay.tmp"
+  mv "$overlay.tmp" "$overlay"
+}
+install_claude_skills() {
+  [ -d "$CLAUDE_SKILLS_DIR" ] || return 0
+  if ! command -v claude >/dev/null; then
+    warn "claude CLI が無いので、自作スキルを飛ばしました。CLI を入れてから ./setup.sh を再実行してください。"
+    return 0
+  fi
   "$CLAUDE_SKILLS_DIR/install.sh"
+  # 個人プロファイルの settings.json は合成しないので、install.sh の書き込みをそのまま使う
+  CLAUDE_CONFIG_DIR="$HOME/.claude-personal" "$CLAUDE_SKILLS_DIR/install.sh"
 }
 
 # --- 7. このリポジトリの commit 前検査 ----------------------------------------
@@ -231,6 +254,7 @@ main() {
   evacuate_conflicts
   info "home-manager switch"
   home_manager_switch
+  prepare_claude_skills
   compose_all
   install_claude_skills
   install_git_hooks
@@ -242,6 +266,7 @@ main() {
 
 セットアップが終わりました。次の手順は手動です。
   - twg / herdr の CLI を入れる（それぞれのスキルも一緒に入る）
+  - claude CLI が無くて自作スキルを飛ばしたときは、CLI を入れて ./setup.sh を再実行する
   - 業務用の Claude Code 設定を ~/.config/dotfiles/local/claude-settings.json に書き、./setup.sh を再実行する
 EOF
 }
