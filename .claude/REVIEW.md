@@ -1,6 +1,6 @@
 ## 成果物は、渡す前にサブエージェントのレビューを通す
 
-成果物は、外部に書き込む前・ユーザーに報告する前に、`deliverable-reviewer` サブエージェント（Agent ツールの `subagent_type: deliverable-review:deliverable-reviewer`）のレビューを通す。時機は下の表で決まる。
+成果物は、外部に書き込む前・ユーザーに報告する前に、`deliverable-reviewer` サブエージェント（Agent ツールの `subagent_type: my:deliverable-reviewer`）のレビューを通す。時機は下の表で決まる。
 自分で書いたものは自分の前提で読んでしまうので、前提を持たない読み手を 1 回挟む。
 レビューを回すのはメインセッション。サブエージェントとして動いているときは、外部への書き込みを下書きとして scratchpad に置いて返し、レビューと書き込みは呼び出し元に任せる。
 
