@@ -15,3 +15,9 @@ theme = GitHub Dark Default
 font-family = "Moralerspace Neon"
 font-size = 14
 
+# 新規ウィンドウ・タブで home-manager の fish を起動する
+# ログインシェル（UserShell）は /bin/bash のまま、Ghostty 側で起動するシェルを指定する
+# パスはユーザー名を含めないよう $HOME で書く（shell: で /bin/sh に展開させる）
+command = shell:$HOME/.nix-profile/bin/fish --login
+# shell: 経由だと判定がずれるので fish の注入方式を固定する（ghostty -e で fish 以外を起動すると注入は効かない）
+shell-integration = fish

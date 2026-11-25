@@ -100,6 +100,12 @@
 
     # ASDFの設定とCopilot用関数の直接定義
     shellInit = ''
+      # nix の PATH（~/.nix-profile/bin など）は nix-daemon が足す。
+      # /etc/zshrc・/etc/bashrc を通らない起動経路（Ghostty の shell: 経由、herdr）でも効くよう fish 側で読む
+      if test -e /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.fish
+          source /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.fish
+      end
+
       set fish_greeting ""
       
       # ASDF configuration code
