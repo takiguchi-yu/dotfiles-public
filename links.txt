@@ -19,7 +19,6 @@ each    .config/fish/functions
 each    .config/fish/completions
 each    .config/fish/conf.d
 link    .config/nvim
-link    .config/karabiner
 link    .config/ghostty/config
 link    .config/herdr/config.toml
 link    .local/bin/cfav

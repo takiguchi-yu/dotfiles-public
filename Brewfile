@@ -31,7 +31,6 @@ cask "cyberduck"
 cask "session-manager-plugin"  # aws ssm start-session に要る
 
 # --- 入力・操作 --------------------------------------------------------------
-cask "karabiner-elements"
 cask "bettertouchtool"
 cask "raycast"
 cask "scroll-reverser"
