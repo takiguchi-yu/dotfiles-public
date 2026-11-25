@@ -24,6 +24,8 @@ link    .config/ghostty/config
 link    .config/herdr/config.toml
 link    .local/bin/cfav
 link    .local/bin/mmd2txt
+# herdr の default_shell は ~ も $HOME も展開しないので、herdr の PATH にある ~/.local/bin に fish を置き、名前だけで指す
+alias   .local/bin/fish                          .nix-profile/bin/fish
 
 # Claude Code（主プロファイル）
 link    .claude/CLAUDE.md

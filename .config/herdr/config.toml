@@ -40,3 +40,8 @@ focus_pane_down   = ["prefix+j", "ctrl+alt+down"]    # 下のペインへフォ�
 name = "catppuccin"
 auto_switch = false
 
+
+[terminal]
+# 新しいペインで fish を起動する。ログインシェル（UserShell）は /bin/bash のまま（Ghostty の command と同じ方針）
+# herdr は ~ も $HOME も展開せず、PATH に nix のパスも無い。links.txt の alias で ~/.local/bin/fish を置き、名前で指す
+default_shell = "fish"
