@@ -40,4 +40,3 @@ cask "amical"  # 音声入力
 cask "google-chrome"
 cask "dropbox"
 cask "figma"
-cask "min"  # 軽量ブラウザ
