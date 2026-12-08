@@ -44,6 +44,7 @@ link    .claude/PREP.md
 link    .claude/REVIEW.md
 link    .claude/RTK.md
 link    .claude/SPEC.md
+link    .claude/TASKLIST.md
 link    .claude/statusline-command.sh
 # 自作スキルとそのエージェントは別リポジトリ claude-skills の install.sh がプラグインとして入れる
 each    .claude/hooks
@@ -68,6 +69,7 @@ link    .claude-personal/PREP.md                 .claude/PREP.md
 link    .claude-personal/REVIEW.md               .claude/REVIEW.md
 link    .claude-personal/RTK.md                  .claude/RTK.md
 link    .claude-personal/SPEC.md                 .claude/SPEC.md
+link    .claude-personal/TASKLIST.md             .claude/TASKLIST.md
 link    .claude-personal/statusline-command.sh   .claude/statusline-command.sh
 link    .claude-personal/themes/vivid.json       .claude/themes/vivid.json
 # 手で置いたエージェントは、ディレクトリごと主プロファイルを指して共有する（自作のものはプラグインで、プロファイルごとに入れる）

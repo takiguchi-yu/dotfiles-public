@@ -11,6 +11,7 @@
 @PRACTICE.md
 @ISSUE.md
 @SPEC.md
+@TASKLIST.md
 @DESIGN.md
 @REVIEW.md
 @AWS.md
