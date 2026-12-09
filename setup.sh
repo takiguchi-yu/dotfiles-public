@@ -30,12 +30,20 @@ check_platform() {
 
 # --- 2. nix -------------------------------------------------------------------
 # https://github.com/DeterminateSystems/nix-installer
+# nix を入れたのと同じシェルから再実行すると PATH に nix が無いので、入っていれば先に読み込む。
+NIX_DAEMON_SH=/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
 ensure_nix() {
+  if ! command -v nix >/dev/null && [ -e "$NIX_DAEMON_SH" ]; then
+    # 親のシェルで一度読んだ印が残っていると、nix-daemon.sh は PATH を足さずに戻る
+    unset __ETC_PROFILE_NIX_SOURCED
+    # shellcheck disable=SC1090
+    . "$NIX_DAEMON_SH"
+  fi
   if command -v nix >/dev/null; then return; fi
   info "nix をインストールします"
   curl -fsSL https://install.determinate.systems/nix | sh -s -- install --no-confirm
-  # shellcheck disable=SC1091
-  . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+  # shellcheck disable=SC1090
+  . "$NIX_DAEMON_SH"
 }
 
 # --- 3. ローカル設定 ----------------------------------------------------------
