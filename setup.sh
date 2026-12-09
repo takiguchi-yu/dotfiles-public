@@ -140,7 +140,7 @@ write_profile() {
   mkdir -p "$LOCAL_DIR"
   chmod 700 "$LOCAL_DIR"
   echo minimal >"$PROFILE_FILE"
-  info "最小構成にしました（$PROFILE_FILE）"
+  info "最小構成にしました（${PROFILE_FILE}）"
 }
 
 write_local_config() {
