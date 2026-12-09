@@ -5,7 +5,7 @@
 #   ./setup.sh --reconfigure   ローカル設定を入力し直す
 #   ./setup.sh --yes           確認をすべて y で進める
 #   ./setup.sh --no-skills     外部スキルを入れ直さない
-#   ./setup.sh --minimal       最小構成（core.nix・@minimal の行・Brewfile.minimal・Claude Code）だけを入れる。
+#   ./setup.sh --minimal       最小構成（core.nix・@minimal の行・Brewfile.minimal・Claude Code とスキル）だけを入れる。
 #                              一度付けると、以後は付けなくても最小構成になる（ローカル設定 profile に残る）
 # shellcheck disable=SC2088 # メッセージ中の ~ は表示用
 source "$(dirname "$0")/lib/dotfiles.sh"
@@ -248,6 +248,8 @@ install_claude_skills() {
     return 0
   fi
   "$CLAUDE_SKILLS_DIR/install.sh"
+  # 最小構成は個人プロファイルを作らない
+  [ "$(current_profile)" = minimal ] && return 0
   # 個人プロファイルの settings.json は合成しないので、install.sh の書き込みをそのまま使う
   CLAUDE_CONFIG_DIR="$HOME/.claude-personal" "$CLAUDE_SKILLS_DIR/install.sh"
 }
@@ -288,8 +290,15 @@ main_minimal() {
   evacuate_conflicts
   info "home-manager switch"
   home_manager_switch
+  prepare_claude_skills
+  compose_all
   install_brew_packages Brewfile.minimal
   ensure_claude_code
+  install_claude_skills
+  if [ "$RESTORE_SKILLS" = 1 ] && confirm "外部スキルを .skill-lock.json から入れ直しますか"; then
+    restore_external_skills
+  fi
+  command -v rtk >/dev/null || warn "rtk が無いので、Claude Code の Bash のフック（rtk hook claude）が失敗します。brew install rtk で入れてください"
   cat <<'EOF'
 
 最小構成のセットアップが終わりました。次の手順は手動です。

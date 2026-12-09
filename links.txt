@@ -28,29 +28,29 @@ link    .local/bin/mmd2txt
 alias   .local/bin/fish                          .nix-profile/bin/fish  @minimal
 
 # Claude Code（主プロファイル）
-link    .claude/CLAUDE.md
-link    .claude/ARTIFACT.md
-link    .claude/ASKING.md
-link    .claude/AWS.md
-link    .claude/COMMIT.md
-link    .claude/DECIDE.md
-link    .claude/DESIGN.md
-link    .claude/DIAGRAM.md
-link    .claude/EVIDENCE.md
-link    .claude/HWWWN.md
-link    .claude/ISSUE.md
-link    .claude/MARKDOWN.md
-link    .claude/PRACTICE.md
-link    .claude/PREP.md
-link    .claude/REVIEW.md
-link    .claude/RTK.md
-link    .claude/SPEC.md
-link    .claude/TASKLIST.md
-link    .claude/statusline-command.sh
+link    .claude/CLAUDE.md @minimal
+link    .claude/ARTIFACT.md @minimal
+link    .claude/ASKING.md @minimal
+link    .claude/AWS.md @minimal
+link    .claude/COMMIT.md @minimal
+link    .claude/DECIDE.md @minimal
+link    .claude/DESIGN.md @minimal
+link    .claude/DIAGRAM.md @minimal
+link    .claude/EVIDENCE.md @minimal
+link    .claude/HWWWN.md @minimal
+link    .claude/ISSUE.md @minimal
+link    .claude/MARKDOWN.md @minimal
+link    .claude/PRACTICE.md @minimal
+link    .claude/PREP.md @minimal
+link    .claude/REVIEW.md @minimal
+link    .claude/RTK.md @minimal
+link    .claude/SPEC.md @minimal
+link    .claude/TASKLIST.md @minimal
+link    .claude/statusline-command.sh @minimal
 # 自作スキルとそのエージェントは別リポジトリ claude-skills の install.sh がプラグインとして入れる
-each    .claude/hooks
-each    .claude/themes
-compose .claude/settings.json          claude-settings.json
+each    .claude/hooks @minimal
+each    .claude/themes @minimal
+compose .claude/settings.json          claude-settings.json @minimal
 
 # Claude Code（個人プロファイル）: ルール文書・ステータスライン・テーマ・エージェントを主プロファイルと共有する
 link    .claude-personal/CLAUDE.md               .claude/CLAUDE.md
@@ -77,7 +77,7 @@ link    .claude-personal/themes/vivid.json       .claude/themes/vivid.json
 alias   .claude-personal/agents                  .claude/agents
 
 # 外部スキル: 本体は管理せず、一覧だけを持つ
-link    .agents/.skill-lock.json
+link    .agents/.skill-lock.json @minimal
 
 # GitHub Copilot CLI
 link    .copilot/settings.json

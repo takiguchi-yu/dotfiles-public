@@ -32,7 +32,7 @@ cd ~/git/private/dotfiles-public
 
 ### 最小構成（サブの PC）
 
-fish・LazyVim・Ghostty・Claude Code だけを使う PC には、`--minimal` で入れる。先に Xcode Command Line Tools（`xcode-select --install`、git が入る）と Homebrew（[https://brew.sh](https://brew.sh) の .pkg）を入れておく。
+fish・LazyVim・Ghostty・Claude Code（規定とスキル込み）だけを使う PC には、`--minimal` で入れる。先に Xcode Command Line Tools（`xcode-select --install`、git が入る）と Homebrew（[https://brew.sh](https://brew.sh) の .pkg）を入れておく。
 
 ```sh
 git clone https://github.com/takiguchi-yu/dotfiles-public.git ~/git/private/dotfiles-public
@@ -43,12 +43,17 @@ cd ~/git/private/dotfiles-public
 | 入るもの | 入れ方 |
 | --- | --- |
 | fish・neovim・ripgrep・fd・node・gh・jq | Nix（`core.nix`） |
-| fish・nvim・Ghostty・git・herdr の設定 | `links.txt` の `@minimal` の行をリンク |
+| fish・nvim・Ghostty・git・herdr・Claude Code（主プロファイル）の設定 | `links.txt` の `@minimal` の行をリンク。`settings.json` は公開分とローカル設定から合成 |
 | git のユーザー（既定・work・private） | 対話で聞いてローカル設定に書く |
-| Ghostty・フォント | `Brewfile.minimal` |
-| Claude Code | 公式のネイティブ版（設定は入れない） |
+| Ghostty・フォント・rtk | `Brewfile.minimal` |
+| Claude Code | 公式のネイティブ版 |
+| 自作スキル・外部スキル | 通常と同じ手順 7（主プロファイルだけ）・10 |
 
-`setup.sh` は、通常の手順 2 のうち git のユーザー以外、手順 6、手順 7 のうち claude-skills の部分、手順 8・10 を飛ばす。herdr の本体は手動で入れる。
+`setup.sh` は、通常の手順 2 のうち git のユーザー以外と、手順 8 を飛ばす。個人プロファイル（`.claude-personal`）は作らない。herdr の本体は手動で入れる。
+
+- `~/.claude/settings.json` が実体で既にあると合成を飛ばすので、新しい PC では先に退避しておく
+- rtk が無いと、`settings.json` の Bash のフックが失敗する
+
 一度 `--minimal` で入れると、ローカル設定 `profile` に `minimal` が残り、以後の `./setup.sh` と `hms` も最小構成になる。主に使う PC の構成に戻すときは、`profile` を消して `./setup.sh` を再実行する。
 
 ## 構成
