@@ -1,18 +1,13 @@
 {
   pkgs,
-  username,
-  homeDirectory,
   ...
 }:
 
+# 主に使う PC の構成。core.nix（最小構成）に足すものだけを書く。
 {
-  home.username = username;
-  home.homeDirectory = homeDirectory;
-  home.stateVersion = "25.11";
-  
+  imports = [ ./core.nix ];
+
   home.packages = with pkgs; [
-    gh
-    ripgrep
     lefthook
     mysql84
     postgresql_18
@@ -22,18 +17,12 @@
     docker-compose
     python3
     pipx
-    jq
     gitleaks
     glow
   ]
   # 公式バイナリを取り込むので、配布物を確かめた環境だけに入れる
   ++ pkgs.lib.optionals (pkgs.stdenv.hostPlatform.system == "aarch64-darwin") [
     (pkgs.callPackage ./pkgs/mermaid-ascii.nix { })
-  ];
-
-  # シェルに依存しない PATH の追加
-  home.sessionPath = [
-    "$HOME/.local/bin"
   ];
 
   programs.direnv = {
@@ -78,50 +67,4 @@
     enable = true;
     package = pkgs.jdk21;
   };
-
-  programs.fish = {
-    enable = true;
-
-    # エイリアスの設定
-    shellAliases = {
-      ls = "ls -p -G";
-      la = "ls -A";
-      ll = "ls -l";
-      lla = "ll -A";
-      g = "git";
-      c = "clear";
-      hm = "home-manager";
-      hms = "home-manager switch --impure";
-      nixu = "cd ~/.config/home-manager/ && nix flake update && cd -";
-      glow = "glow -w $COLUMNS";
-      # claude = "headroom wrap claude";
-      # copilot = "headroom wrap copilot";
-    };
-
-    # ASDFの設定とCopilot用関数の直接定義
-    shellInit = ''
-      # nix の PATH（~/.nix-profile/bin など）は nix-daemon が足す。
-      # /etc/zshrc・/etc/bashrc を通らない起動経路（Ghostty の shell: 経由、herdr）でも効くよう fish 側で読む
-      if test -e /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.fish
-          source /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.fish
-      end
-
-      set fish_greeting ""
-      
-      # ASDF configuration code
-      if test -z $ASDF_DATA_DIR
-          set _asdf_shims "$HOME/.asdf/shims"
-      else
-          set _asdf_shims "$ASDF_DATA_DIR/shims"
-      end
-
-      # Do not use fish_add_path because it potentially changes the order
-      if not contains $_asdf_shims $PATH
-          set -gx --prepend PATH $_asdf_shims
-      end
-      set --erase _asdf_shims
-    '';
-  };
-
-  programs.home-manager.enable = true;
 }

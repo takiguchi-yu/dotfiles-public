@@ -18,7 +18,7 @@ cd ~/git/private/dotfiles-public
 4. リンク先に実体があれば `~/.local/state/dotfiles/backup/<日時>/` に退避する
 5. `home-manager switch --impure` で、`links.txt` の設定をリポジトリへのリンクにする
 6. 合成ファイル（`settings.json` など）を、公開分とローカル設定から生成する
-7. 自作スキル [claude-skills](https://github.com/takiguchi-yu/claude-skills) を clone し（無ければ、確認のうえ）、その `install.sh` でプラグインとして主・個人の両プロファイルに入れる（マーケットプレイスの登録はローカル設定に書く）
+7. Claude Code が無ければ公式のネイティブ版で入れる。自作スキル [claude-skills](https://github.com/takiguchi-yu/claude-skills) を clone し（無ければ、確認のうえ）、その `install.sh` でプラグインとして主・個人の両プロファイルに入れる（マーケットプレイスの登録はローカル設定に書く）
 8. このリポジトリの commit 前検査（lefthook + gitleaks）を有効にする
 9. 確認のうえ、`Brewfile` のパッケージとアプリを `brew bundle` で入れる（Homebrew が無ければ飛ばす。先に [https://brew.sh](https://brew.sh) の .pkg で入れておく）
 10. 確認のうえ、外部スキルを `.agents/.skill-lock.json` から入れ直す（`--no-skills` で飛ばす）
@@ -30,16 +30,38 @@ cd ~/git/private/dotfiles-public
 
 リポジトリを別の場所に置くときは、`DOTFILES_DIR`（claude-skills は `CLAUDE_SKILLS_DIR`）にそのパスを入れてから実行する。
 
+### 最小構成（サブの PC）
+
+fish・LazyVim・Ghostty・Claude Code だけを使う PC には、`--minimal` で入れる。先に Xcode Command Line Tools（`xcode-select --install`、git が入る）と Homebrew（[https://brew.sh](https://brew.sh) の .pkg）を入れておく。
+
+```sh
+git clone https://github.com/takiguchi-yu/dotfiles-public.git ~/git/private/dotfiles-public
+cd ~/git/private/dotfiles-public
+./setup.sh --minimal
+```
+
+| 入るもの | 入れ方 |
+| --- | --- |
+| fish・neovim・ripgrep・fd・node・gh・jq | Nix（`core.nix`） |
+| fish・nvim・Ghostty・git・herdr の設定 | `links.txt` の `@minimal` の行をリンク |
+| git のユーザー（既定・work・private） | 対話で聞いてローカル設定に書く |
+| Ghostty・フォント | `Brewfile.minimal` |
+| Claude Code | 公式のネイティブ版（設定は入れない） |
+
+`setup.sh` は、通常の手順 2 のうち git のユーザー以外、手順 6、手順 7 のうち claude-skills の部分、手順 8・10 を飛ばす。herdr の本体は手動で入れる。
+一度 `--minimal` で入れると、ローカル設定 `profile` に `minimal` が残り、以後の `./setup.sh` と `hms` も最小構成になる。主に使う PC の構成に戻すときは、`profile` を消して `./setup.sh` を再実行する。
+
 ## 構成
 
 | パス | 役割 |
 | --- | --- |
 | `links.txt` | ホームとリポジトリの対応表。何をリンクし、何を合成し、何を取り込まないか |
 | `setup.sh` | セットアップ |
-| `Brewfile` | Homebrew で入れるもの（Nix で入るものと、MDM・App Store が配るアプリは書かない） |
+| `Brewfile` | Homebrew で入れるもの（Nix で入るものと、MDM・App Store が配るアプリは書かない）。`Brewfile.minimal` を読み込む |
+| `Brewfile.minimal` | 最小構成でも Homebrew で入れるもの（Ghostty・フォント） |
 | `import.sh` | 取り込み（ホームにしかない設定をリポジトリに移す） |
 | `lib/dotfiles.sh` | 上の 2 つが共有する処理（対応表の読み込み、合成） |
-| `.config/home-manager/` | home-manager。`links.nix` が `links.txt` からリンクを作る |
+| `.config/home-manager/` | home-manager。`core.nix` が最小構成、`home.nix` がそれに足す分。`links.nix` が `links.txt` からリンクを作る |
 | それ以外のドットファイル | ホームと同じパスに置いた設定の本体 |
 
 ## ローカル設定
@@ -53,6 +75,7 @@ cd ~/git/private/dotfiles-public
 | `copilot-mcp-config.json` | Copilot CLI の MCP トークン | 合成して `~/.copilot/mcp-config.json` に |
 | `gitleaks.toml` | commit させない語（自分のアドレス、組織名など） | lefthook の gitleaks |
 | `import-ignore` | 取り込まないパス（業務専用ファイルなど） | `import.sh` |
+| `profile` | `minimal` なら最小構成（無ければ主に使う PC の構成）。`setup.sh --minimal` が書く | `flake.nix`、`setup.sh`、`import.sh` |
 
 `claude-settings.json` は `~/.claude/settings.json` と同じ形で、足したい部分だけを書く。
 オブジェクトは重なり、配列は後ろに足され、それ以外の値は上書きされる。
@@ -70,4 +93,5 @@ cd ~/git/private/dotfiles-public
 - 合成ファイル（`~/.claude/settings.json` など）をホームで変えたとき、`~/.claude/hooks` などに新しく作ったとき、ツールがリンクを普通のファイルに置き換えたときは、`./import.sh` で取り込む。差分を 1 件ずつ見せて確認する
 - 自作スキルとそのエージェントは claude-skills で管理する（このリポジトリには置かない）
 - `links.txt` に行を足したら `home-manager switch --impure`（fish では `hms`）
-- Homebrew で入れたもの・やめたものは `Brewfile` に書く。書いたものだけが新しい PC に入る
+- Homebrew で入れたもの・やめたものは `Brewfile` に書く。書いたものだけが新しい PC に入る。最小構成にも要るものは `Brewfile.minimal` に書く
+- 最小構成にも入れる設定は、`links.txt` の行末に `@minimal` を付ける。CLI は `core.nix` に書く

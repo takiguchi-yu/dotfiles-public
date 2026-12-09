@@ -4,6 +4,7 @@
   config,
   lib,
   dotfilesDir,
+  profile,
   ...
 }:
 let
@@ -11,7 +12,11 @@ let
 
   lines = lib.splitString "\n" (builtins.readFile "${dotfilesDir}/links.txt");
   fields = line: lib.filter (s: builtins.isString s && s != "") (builtins.split "[[:space:]]+" line);
-  entries = lib.filter (e: e != [ ] && !(lib.hasPrefix "#" (builtins.head e))) (map fields lines);
+  # @minimal の印は列から外し、minimal の構成では印の付いた行だけを残す
+  isTag = s: lib.hasPrefix "@" s;
+  parsed = lib.filter (e: e != [ ] && !(lib.hasPrefix "#" (builtins.head e))) (map fields lines);
+  inProfile = e: profile != "minimal" || builtins.elem "@minimal" e;
+  entries = map (lib.filter (s: !(isTag s))) (lib.filter inProfile parsed);
 
   # link <ホーム> [<リポジトリ>]
   linkEntry =

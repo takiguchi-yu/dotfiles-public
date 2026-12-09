@@ -26,12 +26,26 @@ confirm() {
   [ "$answer" = y ] || [ "$answer" = Y ]
 }
 
+# 構成の種類（full か minimal）。ローカル設定 profile に書き、flake.nix も同じファイルを読む。
+PROFILE_FILE="$LOCAL_DIR/profile"
+current_profile() {
+  if [ -f "$PROFILE_FILE" ]; then tr -d '[:space:]' <"$PROFILE_FILE"; else echo full; fi
+}
+
 # links.txt を「種類<TAB>ホームのパス<TAB>リポジトリのパス」の行に正規化して出す。
 # compose の行は 3 列目がローカル設定名になる。
+# minimal の構成では、@minimal の付いた行と ignore の行だけを出す。
 manifest() {
-  local kind a b
-  while read -r kind a b; do
+  local kind a b tag profile
+  profile="$(current_profile)"
+  while read -r kind a b tag; do
     case "$kind" in '' | '#'*) continue ;; esac
+    case "$b" in @*)
+      tag="$b"
+      b=""
+      ;;
+    esac
+    if [ "$profile" = minimal ] && [ "$kind" != ignore ] && [ "$tag" != @minimal ]; then continue; fi
     case "$kind" in
       link | each | ignore) printf '%s\t%s\t%s\n' "$kind" "$a" "${b:-$a}" ;;
       compose | alias) printf '%s\t%s\t%s\n' "$kind" "$a" "$b" ;;

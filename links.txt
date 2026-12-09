@@ -7,24 +7,25 @@
 #   ignore  <ホームのパス（glob）>                取り込みの対象にしない
 #
 # パスはすべてホーム起点。<リポジトリのパス> を省くと同じパスを使う。
+# 行末に @minimal を付けた行は、最小構成（setup.sh --minimal）でも入れる。付けない行は主に使う PC だけに入れる。
 
 # git
-link    .gitconfig
-link    .gitignore_global
-link    .gitcommit_template
+link    .gitconfig @minimal
+link    .gitignore_global @minimal
+link    .gitcommit_template @minimal
 
 # シェル・エディタ・端末
 link    .inputrc
-each    .config/fish/functions
-each    .config/fish/completions
-each    .config/fish/conf.d
-link    .config/nvim
-link    .config/ghostty/config
-link    .config/herdr/config.toml
+each    .config/fish/functions @minimal
+each    .config/fish/completions @minimal
+each    .config/fish/conf.d @minimal
+link    .config/nvim @minimal
+link    .config/ghostty/config @minimal
+link    .config/herdr/config.toml @minimal
 link    .local/bin/cfav
 link    .local/bin/mmd2txt
 # herdr の default_shell は ~ も $HOME も展開しないので、herdr の PATH にある ~/.local/bin に fish を置き、名前だけで指す
-alias   .local/bin/fish                          .nix-profile/bin/fish
+alias   .local/bin/fish                          .nix-profile/bin/fish  @minimal
 
 # Claude Code（主プロファイル）
 link    .claude/CLAUDE.md

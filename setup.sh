@@ -5,16 +5,20 @@
 #   ./setup.sh --reconfigure   ローカル設定を入力し直す
 #   ./setup.sh --yes           確認をすべて y で進める
 #   ./setup.sh --no-skills     外部スキルを入れ直さない
+#   ./setup.sh --minimal       最小構成（core.nix・@minimal の行・Brewfile.minimal・Claude Code）だけを入れる。
+#                              一度付けると、以後は付けなくても最小構成になる（ローカル設定 profile に残る）
 # shellcheck disable=SC2088 # メッセージ中の ~ は表示用
 source "$(dirname "$0")/lib/dotfiles.sh"
 
 RECONFIGURE=0
 RESTORE_SKILLS=1
+MINIMAL=0
 for arg in "$@"; do
   case "$arg" in
     --reconfigure) RECONFIGURE=1 ;;
     --yes) ASSUME_YES=1 ;;
     --no-skills) RESTORE_SKILLS=0 ;;
+    --minimal) MINIMAL=1 ;;
     *) die "不明な引数です: $arg" ;;
   esac
 done
@@ -123,12 +127,24 @@ regex = '''(?i)($words)'''
 EOF
 }
 
-write_local_config() {
+write_git_identities() {
   mkdir -p "$LOCAL_DIR"
   chmod 700 "$LOCAL_DIR"
   write_git_identity gitconfig "既定（~/git/work・~/git/private 以外）" "$HOME/.gitconfig" no
   write_git_identity gitconfig-work "~/git/work 配下" "$HOME/.gitconfig-work" yes
   write_git_identity gitconfig-private "~/git/private 配下" "$HOME/.gitconfig-private" yes
+}
+
+# flake.nix と manifest が読む。最小構成から主に使う PC の構成に戻すときは、このファイルを消して再実行する。
+write_profile() {
+  mkdir -p "$LOCAL_DIR"
+  chmod 700 "$LOCAL_DIR"
+  echo minimal >"$PROFILE_FILE"
+  info "最小構成にしました（$PROFILE_FILE）"
+}
+
+write_local_config() {
+  write_git_identities
   write_copilot_overlay
   write_claude_overlay
   write_import_ignore
@@ -236,17 +252,50 @@ install_git_hooks() {
 # --- 8. Homebrew --------------------------------------------------------------
 # Homebrew 本体は入れない。インストールに管理者権限が要り、.pkg 版なら
 # /etc/paths.d/homebrew も置かれて、どのシェルでも PATH が通るため、人が入れる。
-install_brew_packages() {
-  local brew=/opt/homebrew/bin/brew
+install_brew_packages() { # <Brewfile の名前>
+  local brew=/opt/homebrew/bin/brew file="$1"
   if [ ! -x "$brew" ]; then
-    warn "Homebrew が無いので Brewfile を飛ばしました。https://brew.sh の .pkg で入れてから再実行してください"
+    warn "Homebrew が無いので $file を飛ばしました。https://brew.sh の .pkg で入れてから再実行してください"
     return 0
   fi
-  confirm "Brewfile のパッケージとアプリを入れますか" || return 0
-  "$brew" bundle --file "$DOTFILES_DIR/Brewfile" || warn "Brewfile の一部を入れられませんでした（上の出力を確認）"
+  confirm "$file のパッケージとアプリを入れますか" || return 0
+  "$brew" bundle --file "$DOTFILES_DIR/$file" || warn "$file の一部を入れられませんでした（上の出力を確認）"
+}
+
+# --- 9. Claude Code -----------------------------------------------------------
+# 公式のネイティブ版（https://code.claude.com/docs/en/setup）。~/.local/bin/claude に入り、自分で更新する。
+ensure_claude_code() {
+  export PATH="$HOME/.local/bin:$PATH"
+  command -v claude >/dev/null && return 0
+  info "Claude Code をインストールします"
+  curl -fsSL https://claude.ai/install.sh | bash || warn "Claude Code を入れられませんでした（上の出力を確認）"
+}
+
+main_minimal() {
+  check_platform
+  ensure_nix
+  write_git_identities
+  write_profile
+  link_home_manager_dir
+  evacuate_conflicts
+  info "home-manager switch"
+  home_manager_switch
+  install_brew_packages Brewfile.minimal
+  ensure_claude_code
+  cat <<'EOF'
+
+最小構成のセットアップが終わりました。次の手順は手動です。
+  - herdr を使うなら、アプリ（brew install --cask penso/tap/herdr-gpui）と CLI を入れる
+  - Ghostty を開き直すと fish が起動する
+  - claude を起動してログインする
+EOF
 }
 
 main() {
+  if [ "$MINIMAL" = 1 ] || [ "$(current_profile)" = minimal ]; then
+    main_minimal
+    return
+  fi
   check_platform
   ensure_nix
   write_local_config
@@ -256,9 +305,10 @@ main() {
   home_manager_switch
   prepare_claude_skills
   compose_all
+  ensure_claude_code
   install_claude_skills
   install_git_hooks
-  install_brew_packages
+  install_brew_packages Brewfile
   if [ "$RESTORE_SKILLS" = 1 ] && confirm "外部スキルを .skill-lock.json から入れ直しますか"; then
     restore_external_skills
   fi

@@ -1,0 +1,6 @@
+# 最小構成（setup.sh --minimal）で Homebrew から入れるもの。Brewfile もこれを読み込む。
+# fish・neovim などの CLI は Nix（core.nix）で入るので、ここに書かない。
+
+cask "ghostty"
+cask "font-moralerspace"            # ghostty・herdr の本文フォント
+cask "font-symbols-only-nerd-font"  # herdr・LazyVim のアイコン

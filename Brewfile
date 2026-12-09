@@ -1,6 +1,9 @@
 # Homebrew で入れるもの。setup.sh が brew bundle で入れる。
 # Nix（home-manager）で入るものはここに書かない（home.nix の home.packages を見る）。
 # 会社の MDM や App Store が配るアプリ（Slack、Google Drive、Office など）も書かない。
+# 最小構成にも入れるもの（Ghostty・フォント）は Brewfile.minimal に書き、ここで読み込む。
+
+instance_eval(File.read(File.join(__dir__, "Brewfile.minimal")))
 
 tap "penso/tap"
 
@@ -10,16 +13,12 @@ brew "ffmpeg"          # 動画・音声の変換
 brew "git-secrets"     # AWS の鍵を commit させない（パターンは ~/.gitconfig）
 brew "imagemagick"     # 画像の変換。Claude の pdf・pptx スキルが使う
 brew "mcp-publisher"   # MCP Registry への公開
-brew "neovim"
 brew "poppler"         # pdftotext・pdftoppm。Claude の pdf・pptx スキルが使う
 brew "rtk"             # Claude Code の Bash 出力を縮める（RTK.md）
 
 # --- 端末・フォント ----------------------------------------------------------
-cask "ghostty"
 cask "penso/tap/herdr-gpui", trusted: true
 cask "iterm2"
-cask "font-moralerspace"            # ghostty・herdr の本文フォント
-cask "font-symbols-only-nerd-font"  # herdr のアイコン
 
 # --- 開発ツール --------------------------------------------------------------
 cask "visual-studio-code"
