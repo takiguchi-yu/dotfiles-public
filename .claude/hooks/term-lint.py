@@ -6,7 +6,9 @@ native words: バージョン as 版, ツール as 道具, GitHub Actions as 機
 this hook runs last_assistant_message through textlint with the prh dictionary
 next to this file, shows the hits to the user (systemMessage) and saves them
 for the session. On the next UserPromptSubmit it hands the saved hits to Claude
-(additionalContext) and deletes them.
+(additionalContext) and deletes them. Every hit is also appended to
+detections.log in STATE_DIR (next to the per-session files), so the hits can be
+counted later.
 
 It never blocks and never returns additionalContext on Stop: both make Claude
 keep going, and the dictionary has false positives, so a rewrite of every reply
@@ -20,12 +22,14 @@ import re
 import subprocess
 import sys
 import tempfile
+from datetime import datetime
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 DICTIONARY = os.path.join(HERE, "term-lint.prh.yml")
 STATE_DIR = os.path.join(
     os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "claude-term-lint"
 )
+LOG = os.path.join(STATE_DIR, "detections.log")
 TEXTLINT = [
     "npx", "--yes",
     "-p", "textlint@16.1.4",
@@ -71,6 +75,12 @@ def on_stop(data):
         {"systemMessage": "term-lint: 不自然な訳語の候補\n" + "\n".join(hits)},
         ensure_ascii=False,
     ))
+    stamp = datetime.now().astimezone().isoformat(timespec="seconds")
+    try:
+        with open(LOG, "a", encoding="utf-8") as f:
+            f.writelines(f"{stamp}\t{hit}\n" for hit in hits)
+    except OSError:  # the log is for counting only; never lose the warning for it
+        pass
 
 
 def on_prompt(data):
