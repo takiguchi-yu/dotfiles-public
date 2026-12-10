@@ -2,7 +2,7 @@
 #
 #   link    <ホームのパス> [<リポジトリのパス>]  ファイルかディレクトリをそのままリンクする
 #   each    <ディレクトリ>                       直下の項目を 1 件ずつリンクする
-#   compose <ホームのパス> <ローカル設定名>      公開分とローカル設定を合成して生成する（リンクしない）
+#   compose <ホームのパス> <ローカル設定名> [<リポジトリのパス>]  公開分とローカル設定を合成して生成する（リンクしない）
 #   alias   <ホームのパス> <ホームのパス>        ホームの別の場所へリンクする（リポジトリの外のものを共有する）
 #   ignore  <ホームのパス（glob）>                取り込みの対象にしない
 #
@@ -52,29 +52,33 @@ each    .claude/hooks @minimal
 each    .claude/themes @minimal
 compose .claude/settings.json          claude-settings.json @minimal
 
-# Claude Code（個人プロファイル）: ルール文書・ステータスライン・テーマ・エージェントを主プロファイルと共有する
-link    .claude-personal/CLAUDE.md               .claude/CLAUDE.md
-link    .claude-personal/ARTIFACT.md             .claude/ARTIFACT.md
-link    .claude-personal/ASKING.md               .claude/ASKING.md
-link    .claude-personal/AWS.md                  .claude/AWS.md
-link    .claude-personal/COMMIT.md               .claude/COMMIT.md
-link    .claude-personal/DECIDE.md               .claude/DECIDE.md
-link    .claude-personal/DESIGN.md               .claude/DESIGN.md
-link    .claude-personal/DIAGRAM.md              .claude/DIAGRAM.md
-link    .claude-personal/EVIDENCE.md             .claude/EVIDENCE.md
-link    .claude-personal/HWWWN.md                .claude/HWWWN.md
-link    .claude-personal/ISSUE.md                .claude/ISSUE.md
-link    .claude-personal/MARKDOWN.md             .claude/MARKDOWN.md
-link    .claude-personal/PRACTICE.md             .claude/PRACTICE.md
-link    .claude-personal/PREP.md                 .claude/PREP.md
-link    .claude-personal/REVIEW.md               .claude/REVIEW.md
-link    .claude-personal/RTK.md                  .claude/RTK.md
-link    .claude-personal/SPEC.md                 .claude/SPEC.md
-link    .claude-personal/TASKLIST.md             .claude/TASKLIST.md
-link    .claude-personal/statusline-command.sh   .claude/statusline-command.sh
-link    .claude-personal/themes/vivid.json       .claude/themes/vivid.json
-# 手で置いたエージェントは、ディレクトリごと主プロファイルを指して共有する（自作のものはプラグインで、プロファイルごとに入れる）
-alias   .claude-personal/agents                  .claude/agents
+# Claude Code（追加プロファイル）: {profile} はローカル設定 claude-profiles に書いた名前ごとに展開する。
+# ~/.claude-<名前> を .envrc の CLAUDE_CONFIG_DIR で選ぶと、主プロファイルと別のアカウントで、同じ規定・ステータスライン・テーマ・エージェント・スキル・設定を使える
+link    .claude-{profile}/CLAUDE.md               .claude/CLAUDE.md @minimal
+link    .claude-{profile}/ARTIFACT.md             .claude/ARTIFACT.md @minimal
+link    .claude-{profile}/ASKING.md               .claude/ASKING.md @minimal
+link    .claude-{profile}/AWS.md                  .claude/AWS.md @minimal
+link    .claude-{profile}/COMMIT.md               .claude/COMMIT.md @minimal
+link    .claude-{profile}/DECIDE.md               .claude/DECIDE.md @minimal
+link    .claude-{profile}/DESIGN.md               .claude/DESIGN.md @minimal
+link    .claude-{profile}/DIAGRAM.md              .claude/DIAGRAM.md @minimal
+link    .claude-{profile}/EVIDENCE.md             .claude/EVIDENCE.md @minimal
+link    .claude-{profile}/HWWWN.md                .claude/HWWWN.md @minimal
+link    .claude-{profile}/ISSUE.md                .claude/ISSUE.md @minimal
+link    .claude-{profile}/MARKDOWN.md             .claude/MARKDOWN.md @minimal
+link    .claude-{profile}/PRACTICE.md             .claude/PRACTICE.md @minimal
+link    .claude-{profile}/PREP.md                 .claude/PREP.md @minimal
+link    .claude-{profile}/REVIEW.md               .claude/REVIEW.md @minimal
+link    .claude-{profile}/RTK.md                  .claude/RTK.md @minimal
+link    .claude-{profile}/SPEC.md                 .claude/SPEC.md @minimal
+link    .claude-{profile}/TASKLIST.md             .claude/TASKLIST.md @minimal
+link    .claude-{profile}/statusline-command.sh   .claude/statusline-command.sh @minimal
+link    .claude-{profile}/themes/vivid.json       .claude/themes/vivid.json @minimal
+# 手で置いたエージェントとスキル（外部スキルを含む）は、ディレクトリごと主プロファイルを指して共有する（自作のものはプラグインで、プロファイルごとに入れる）
+# settings.json は主プロファイルと同じ公開分と、プロファイルごとのローカル設定から合成する（勤務先・取引先の設定を別のアカウントに入れないため）。取り込みは主プロファイルの分からだけ行う
+alias   .claude-{profile}/agents                  .claude/agents @minimal
+alias   .claude-{profile}/skills                  .claude/skills @minimal
+compose .claude-{profile}/settings.json           claude-settings-{profile}.json .claude/settings.json @minimal
 
 # 外部スキル: 本体は管理せず、一覧だけを持つ
 link    .agents/.skill-lock.json @minimal

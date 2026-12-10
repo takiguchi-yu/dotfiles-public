@@ -32,24 +32,49 @@ current_profile() {
   if [ -f "$PROFILE_FILE" ]; then tr -d '[:space:]' <"$PROFILE_FILE"; else echo full; fi
 }
 
+# 追加プロファイルの名前（ローカル設定 claude-profiles に 1 行 1 つ）。links.nix も同じ決め方をする。
+# ローカル設定が無く ~/.claude-personal があれば、その PC は個人プロファイルだけを使う構成なので personal とみなす。
+CLAUDE_PROFILES_FILE="$LOCAL_DIR/claude-profiles"
+claude_profiles() {
+  if [ -f "$CLAUDE_PROFILES_FILE" ]; then
+    # 名前はディレクトリ名になるので、英数字と . _ - だけを使える（links.nix も同じ条件で絞る）
+    sed -e 's/#.*//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' "$CLAUDE_PROFILES_FILE" | grep -E '^[A-Za-z0-9._-]+$' || true
+  elif [ -d "$HOME/.claude-personal" ]; then
+    echo personal
+  fi
+}
+
+manifest_row() { # <種類> <ホームのパス> <2 列目> [<3 列目>]
+  case "$1" in
+    link | each | ignore) printf '%s\t%s\t%s\n' "$1" "$2" "${3:-$2}" ;;
+    alias) printf '%s\t%s\t%s\n' "$1" "$2" "$3" ;;
+    compose) printf '%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "${4:-$2}" ;;
+    *) die "links.txt の種類が不明です: $1" ;;
+  esac
+}
+
 # links.txt を「種類<TAB>ホームのパス<TAB>リポジトリのパス」の行に正規化して出す。
-# compose の行は 3 列目がローカル設定名になる。
+# compose の行は「種類<TAB>ホームのパス<TAB>ローカル設定名<TAB>リポジトリのパス」になる。
+# ホームのパスに {profile} がある行は、追加プロファイルの名前ごとに展開する（追加プロファイルが無ければ出さない）。2 列目の {profile} も同じ名前に置き換える。
 # minimal の構成では、@minimal の付いた行と ignore の行だけを出す。
 manifest() {
-  local kind a b tag profile
+  local kind a b c d tag profile names name
   profile="$(current_profile)"
-  while read -r kind a b tag; do
+  names="$(claude_profiles)"
+  while read -r kind a b c d; do
     case "$kind" in '' | '#'*) continue ;; esac
-    case "$b" in @*)
-      tag="$b"
-      b=""
-      ;;
-    esac
+    tag=""
+    case "$d" in @*) tag="$d" d="" ;; esac
+    case "$c" in @*) tag="$c" c="" ;; esac
+    case "$b" in @*) tag="$b" b="" ;; esac
     if [ "$profile" = minimal ] && [ "$kind" != ignore ] && [ "$tag" != @minimal ]; then continue; fi
-    case "$kind" in
-      link | each | ignore) printf '%s\t%s\t%s\n' "$kind" "$a" "${b:-$a}" ;;
-      compose | alias) printf '%s\t%s\t%s\n' "$kind" "$a" "$b" ;;
-      *) die "links.txt の種類が不明です: $kind" ;;
+    case "$a" in
+      *'{profile}'*)
+        for name in $names; do
+          manifest_row "$kind" "${a//\{profile\}/$name}" "${b//\{profile\}/$name}" "$c"
+        done
+        ;;
+      *) manifest_row "$kind" "$a" "$b" "$c" ;;
     esac
   done <"$LINKS_FILE"
 }
@@ -146,24 +171,26 @@ decompose_json() { # <ホームのファイル> <ローカル設定名> <公開�
 }
 
 # ホームの合成ファイルに、まだ取り込んでいない変更があるか。
-has_unimported_changes() { # <ホームのパス> <ローカル設定名> <リポジトリのパス>
-  local home="$HOME/$1" repo="$DOTFILES_DIR/$1"
+has_unimported_changes() { # <ホームのパス> <ローカル設定名> [<リポジトリのパス>]
+  local home="$HOME/$1" repo="$DOTFILES_DIR/${3:-$1}"
   [ -f "$home" ] && [ ! -L "$home" ] || return 1
   ! diff -q <(decompose_json "$home" "$2" "$repo" | jq -S .) <(jq -S . "$repo") >/dev/null
 }
 
 compose_all() {
-  local kind home name target
-  while IFS=$'\t' read -r kind home name; do
+  local kind home name repo target
+  while IFS=$'\t' read -r kind home name repo; do
     [ "$kind" = compose ] || continue
     target="$HOME/$home"
-    if has_unimported_changes "$home" "$name"; then
+    if [ "$home" = "$repo" ] && has_unimported_changes "$home" "$name" "$repo"; then
       warn "~/$home に取り込んでいない変更があるので生成を飛ばしました。先に ./import.sh を実行してください。"
       continue
     fi
     mkdir -p "$(dirname "$target")"
     [ -L "$target" ] && evacuate "$home"
-    compose_json "$DOTFILES_DIR/$home" "$name" >"$target.tmp"
+    compose_json "$DOTFILES_DIR/$repo" "$name" >"$target.tmp"
+    # 追加プロファイルの分は取り込まない。生成し直す前に、手で変えた分を退避して残す
+    if [ "$home" != "$repo" ] && [ -f "$target" ] && ! cmp -s "$target" "$target.tmp"; then evacuate "$home"; fi
     mv "$target.tmp" "$target"
     info "生成しました: ~/$home"
   done < <(manifest)

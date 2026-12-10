@@ -66,11 +66,13 @@ import_links() {
 }
 
 import_composed() {
-  local kind home name repo
-  while IFS=$'\t' read -r kind home name; do
+  local kind home name src repo
+  while IFS=$'\t' read -r kind home name src; do
     [ "$kind" = compose ] || continue
-    repo="$DOTFILES_DIR/$home"
-    has_unimported_changes "$home" "$name" || continue
+    # 追加プロファイルの合成ファイルは主プロファイルの分の写しなので、取り込まない
+    [ "$home" = "$src" ] || continue
+    repo="$DOTFILES_DIR/$src"
+    has_unimported_changes "$home" "$name" "$src" || continue
     diff -u <(jq . "$repo") <(decompose_json "$HOME/$home" "$name" "$repo") || true
     confirm "~/$home の変更を取り込みますか（ローカル設定の分は除いています）" || continue
     decompose_json "$HOME/$home" "$name" "$repo" >"$repo.tmp"

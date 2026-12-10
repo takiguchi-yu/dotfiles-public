@@ -102,6 +102,18 @@ write_claude_overlay() {
   info "$LOCAL_DIR/$name を作りました。業務用の env・許可ルール・フックはここに書きます（README 参照）"
 }
 
+# 追加プロファイルの名前。~/.claude-personal がある PC は、個人プロファイルだけを使う構成なので personal を書く。
+write_claude_profiles() {
+  [ -e "$CLAUDE_PROFILES_FILE" ] && return 0
+  mkdir -p "$LOCAL_DIR"
+  cat >"$CLAUDE_PROFILES_FILE" <<'EOF'
+# Claude Code の追加プロファイルの名前（1 行 1 つ）。~/.claude-<名前> を作り、.envrc の CLAUDE_CONFIG_DIR で選ぶ。
+# 例: personal（主プロファイルが勤務先のアカウントの PC で、個人契約のアカウントを使う）
+#     <取引先名>（取引先から支給されたアカウントを、その取引先のディレクトリでだけ使う）
+EOF
+  if [ -d "$HOME/.claude-personal" ]; then echo personal >>"$CLAUDE_PROFILES_FILE"; fi
+}
+
 write_import_ignore() {
   [ -e "$LOCAL_DIR/import-ignore" ] && return 0
   cat >"$LOCAL_DIR/import-ignore" <<'EOF'
@@ -158,6 +170,7 @@ write_local_config() {
   write_git_identities
   write_copilot_overlay
   write_claude_overlay
+  write_claude_profiles
   write_import_ignore
   write_gitleaks_rules
 }
@@ -234,8 +247,16 @@ prepare_claude_skills() {
   fi
   write_claude_skills_overlay
 }
+# 主プロファイルと各追加プロファイルのローカル設定に、マーケットプレイスと自作スキルを書く
 write_claude_skills_overlay() {
-  local overlay="$LOCAL_DIR/claude-settings.json" market="$CLAUDE_SKILLS_DIR/.claude-plugin/marketplace.json"
+  local name
+  write_claude_skills_overlay_to claude-settings.json
+  for name in $(claude_profiles); do
+    write_claude_skills_overlay_to "claude-settings-$name.json"
+  done
+}
+write_claude_skills_overlay_to() { # <ローカル設定名>
+  local overlay="$LOCAL_DIR/$1" market="$CLAUDE_SKILLS_DIR/.claude-plugin/marketplace.json"
   mkdir -p "$LOCAL_DIR"
   [ -f "$overlay" ] || echo '{}' >"$overlay"
   jq --arg path "$CLAUDE_SKILLS_DIR" --slurpfile m "$market" '
@@ -251,10 +272,11 @@ install_claude_skills() {
     return 0
   fi
   "$CLAUDE_SKILLS_DIR/install.sh"
-  # 最小構成は個人プロファイルを作らない
-  [ "$(current_profile)" = minimal ] && return 0
-  # 個人プロファイルの settings.json は合成しないので、install.sh の書き込みをそのまま使う
-  CLAUDE_CONFIG_DIR="$HOME/.claude-personal" "$CLAUDE_SKILLS_DIR/install.sh"
+  # 追加プロファイルの settings.json も、install.sh が書くマーケットプレイスと自作スキルをローカル設定に入れて合成しているので、書き込みは合成した分と一致する
+  local name
+  for name in $(claude_profiles); do
+    CLAUDE_CONFIG_DIR="$HOME/.claude-$name" "$CLAUDE_SKILLS_DIR/install.sh"
+  done
 }
 
 # --- 7. このリポジトリの commit 前検査 ----------------------------------------
@@ -289,6 +311,7 @@ main_minimal() {
   ensure_nix
   write_git_identities
   write_profile
+  write_claude_profiles
   link_home_manager_dir
   evacuate_conflicts
   info "home-manager switch"
