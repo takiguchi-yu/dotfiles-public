@@ -5,8 +5,8 @@ PC を替えても同じ作業環境を再現するための設定。macOS 専�
 ## セットアップ
 
 ```sh
-git clone git@github.com:takiguchi-yu/dotfiles-public.git ~/git/private/dotfiles-public
-cd ~/git/private/dotfiles-public
+git clone git@github.com:takiguchi-yu/dotfiles-public.git ~/git/dev/dotfiles-public
+cd ~/git/dev/dotfiles-public
 ./setup.sh
 ```
 
@@ -35,8 +35,8 @@ cd ~/git/private/dotfiles-public
 fish・LazyVim・Ghostty・Claude Code（規定とスキル込み）だけを使う PC には、`--minimal` で入れる。先に Xcode Command Line Tools（`xcode-select --install`、git が入る）と Homebrew（[https://brew.sh](https://brew.sh) の .pkg）を入れておく。
 
 ```sh
-git clone https://github.com/takiguchi-yu/dotfiles-public.git ~/git/private/dotfiles-public
-cd ~/git/private/dotfiles-public
+git clone https://github.com/takiguchi-yu/dotfiles-public.git ~/git/dev/dotfiles-public
+cd ~/git/dev/dotfiles-public
 ./setup.sh --minimal
 ```
 
@@ -75,7 +75,7 @@ cd ~/git/private/dotfiles-public
 
 | ファイル | 中身 | 読むもの |
 | --- | --- | --- |
-| `gitconfig` / `gitconfig-work` / `gitconfig-private` | git のユーザーと SSH 鍵 | `.gitconfig` の include |
+| `gitconfig` / `gitconfig-work` / `gitconfig-personal` | git のユーザーと SSH 鍵 | `.gitconfig` の include |
 | `claude-settings.json` | Claude Code の業務用設定（env、許可ルール、`autoMode`、フック） | 合成して `~/.claude/settings.json` に |
 | `copilot-mcp-config.json` | Copilot CLI の MCP トークン | 合成して `~/.copilot/mcp-config.json` に |
 | `gitleaks.toml` | commit させない語（自分のアドレス、組織名など） | lefthook の gitleaks |

@@ -20,17 +20,17 @@ function render_git_identity
         test -f $f; or continue
         set -a work_emails (git config --file $f user.email) (git config --file $f --get-all dotfiles.email)
     end
-    set -l private_emails
-    if test -f $local_dir/gitconfig-private
-        set private_emails (git config --file $local_dir/gitconfig-private user.email) (git config --file $local_dir/gitconfig-private --get-all dotfiles.email)
+    set -l personal_emails
+    if test -f $local_dir/gitconfig-personal
+        set personal_emails (git config --file $local_dir/gitconfig-personal user.email) (git config --file $local_dir/gitconfig-personal --get-all dotfiles.email)
     end
 
     if contains -- $current_email $work_emails
         set_color 00d7ff # Cyan
         echo "💼 Work "
-    else if contains -- $current_email $private_emails
+    else if contains -- $current_email $personal_emails
         set_color ffaf00 # Yellow
-        echo "🏠 Private "
+        echo "🏠 Personal "
     else
         set_color red
         echo "❓ $current_email "

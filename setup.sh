@@ -118,7 +118,7 @@ write_gitleaks_rules() {
   ask extra "  語"
   words="$(
     {
-      for f in gitconfig gitconfig-work gitconfig-private; do
+      for f in gitconfig gitconfig-work gitconfig-personal; do
         git config --file "$LOCAL_DIR/$f" user.email 2>/dev/null || true
       done
       tr ',' '\n' <<<"$extra"
@@ -138,9 +138,12 @@ EOF
 write_git_identities() {
   mkdir -p "$LOCAL_DIR"
   chmod 700 "$LOCAL_DIR"
-  write_git_identity gitconfig "既定（~/git/work・~/git/private 以外）" "$HOME/.gitconfig" no
+  write_git_identity gitconfig "既定（~/git/work・~/git/dev・~/git/clients 以外）" "$HOME/.gitconfig" no
   write_git_identity gitconfig-work "~/git/work 配下" "$HOME/.gitconfig-work" yes
-  write_git_identity gitconfig-private "~/git/private 配下" "$HOME/.gitconfig-private" yes
+  # 旧名 gitconfig-private のローカル設定が残る PC では、手で足した値ごと gitconfig-personal に引き継ぐ。
+  [ -e "$LOCAL_DIR/gitconfig-private" ] && [ ! -e "$LOCAL_DIR/gitconfig-personal" ] &&
+    mv "$LOCAL_DIR/gitconfig-private" "$LOCAL_DIR/gitconfig-personal"
+  write_git_identity gitconfig-personal "~/git/dev・~/git/clients 配下" "$HOME/.gitconfig-private" yes
 }
 
 # flake.nix と manifest が読む。最小構成から主に使う PC の構成に戻すときは、このファイルを消して再実行する。
@@ -223,7 +226,7 @@ restore_external_skills() {
 # マーケットプレイスの登録はホームのパスを含むので、主プロファイルの分はローカル設定に書く（ADR 0002）。
 # ローカル設定への書き込みは compose_all より前に行う（prepare_claude_skills）。合成した settings.json と
 # install.sh が書く分が一致するので「取り込んでいない変更」にならず、消したプラグインの鍵も合成で消える。
-CLAUDE_SKILLS_DIR="${CLAUDE_SKILLS_DIR:-$HOME/git/private/claude-skills}"
+CLAUDE_SKILLS_DIR="${CLAUDE_SKILLS_DIR:-$HOME/git/dev/claude-skills}"
 prepare_claude_skills() {
   if [ ! -d "$CLAUDE_SKILLS_DIR" ]; then
     confirm "自作スキル（claude-skills）を $CLAUDE_SKILLS_DIR に clone しますか" || return 0

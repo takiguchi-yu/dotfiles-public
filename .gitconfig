@@ -46,13 +46,16 @@
   # 環境固有の除外値はローカル設定の gitconfig に書く
 
 # git のユーザーは秘匿値なので、ローカル設定（setup.sh が作る）から読み込む。
-# 既定は gitconfig、~/git/work/ と ~/git/private/ の配下は下の includeIf で上書きする。
+# 既定は gitconfig。下の includeIf で、~/git/work/（本業）は gitconfig-work、
+# ~/git/dev/（個人開発）と ~/git/clients/（副業）は個人アカウントの gitconfig-personal で上書きする。
 [include]
 	path = ~/.config/dotfiles/local/gitconfig
 [includeIf "gitdir:~/git/work/"]
 	path = ~/.config/dotfiles/local/gitconfig-work
-[includeIf "gitdir:~/git/private/"]
-	path = ~/.config/dotfiles/local/gitconfig-private
+[includeIf "gitdir:~/git/dev/"]
+	path = ~/.config/dotfiles/local/gitconfig-personal
+[includeIf "gitdir:~/git/clients/"]
+	path = ~/.config/dotfiles/local/gitconfig-personal
 [filter "lfs"]
 	clean = git-lfs clean -- %f
 	smudge = git-lfs smudge -- %f

@@ -20,7 +20,7 @@
         let
           fromEnv = builtins.getEnv "DOTFILES_DIR";
         in
-        if fromEnv != "" then fromEnv else "${homeDirectory}/git/private/dotfiles-public";
+        if fromEnv != "" then fromEnv else "${homeDirectory}/git/dev/dotfiles-public";
       # 構成の種類はローカル設定 profile に書く（setup.sh --minimal が minimal と書く）。無ければ full。
       # 出力名を 1 つにしておくと、どの PC でも `home-manager switch --impure`（hms）がその PC の構成を選ぶ。
       profileFile = "${homeDirectory}/.config/dotfiles/local/profile";
