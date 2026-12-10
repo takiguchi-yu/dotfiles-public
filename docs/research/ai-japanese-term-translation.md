@@ -212,7 +212,7 @@ rules:
 `--bare` で外れるのは CLAUDE.md だけではない。hook・LSP・プラグインの同期・自動メモリなども外れ、`CLAUDE_CODE_SIMPLE=1` が立つ（`claude --help`）。そこで両方を `--bare` にそろえ、片方にだけ規定の本文を `--append-system-prompt-file` で足す。ただし普段の CLAUDE.md は system prompt の後の user message として届き、この手順では system prompt に入る [7]（L595、L609）。置き場所の違いで、普段より強く効く可能性がある。CLAUDE.md として読ませる代案は `env CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1 claude -p --bare --add-dir ~/.claude "$p"` だが、@import が展開されるかは確かめていない [7]（L167–170、L440）。認証は `ANTHROPIC_API_KEY` か `apiKeyHelper` に限られる（`claude --help`）。
 
 ```fish
-cat ~/.claude/CLAUDE.md ~/git/private/dotfiles-public/.claude/*.md > rules.md
+cat ~/.claude/CLAUDE.md ~/git/dev/dotfiles-public/.claude/*.md > rules.md
 set p "Claude Code の hooks の仕組みと、GitHub Actions でツールのバージョンを固定する方法を日本語で説明して"
 for i in (seq 5)
   claude -p --bare --append-system-prompt-file rules.md "$p" > with-$i.md

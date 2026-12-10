@@ -25,12 +25,13 @@ function render_git_identity
         set personal_emails (git config --file $local_dir/gitconfig-personal user.email) (git config --file $local_dir/gitconfig-personal --get-all dotfiles.email)
     end
 
-    if contains -- $current_email $work_emails
-        set_color 00d7ff # Cyan
-        echo "💼 Work "
-    else if contains -- $current_email $personal_emails
+    # 既定の gitconfig は PC によって個人アカウントのこともあるので、個人用を先に照合する。
+    if contains -- $current_email $personal_emails
         set_color ffaf00 # Yellow
         echo "🏠 Personal "
+    else if contains -- $current_email $work_emails
+        set_color 00d7ff # Cyan
+        echo "💼 Work "
     else
         set_color red
         echo "❓ $current_email "
