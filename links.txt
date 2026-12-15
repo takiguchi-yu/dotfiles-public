@@ -29,12 +29,10 @@ alias   .local/bin/fish                          .nix-profile/bin/fish  @minimal
 
 # Claude Code（主プロファイル）
 link    .claude/CLAUDE.md @minimal
-link    .claude/ARTIFACT.md @minimal
 link    .claude/ASKING.md @minimal
 link    .claude/AWS.md @minimal
 link    .claude/COMMIT.md @minimal
 link    .claude/DECIDE.md @minimal
-link    .claude/DESIGN.md @minimal
 link    .claude/DIAGRAM.md @minimal
 link    .claude/EVIDENCE.md @minimal
 link    .claude/HWWWN.md @minimal
@@ -44,7 +42,7 @@ link    .claude/PRACTICE.md @minimal
 link    .claude/PREP.md @minimal
 link    .claude/REVIEW.md @minimal
 link    .claude/RTK.md @minimal
-link    .claude/SPEC.md @minimal
+link    .claude/SKILLS.md @minimal
 link    .claude/TASKLIST.md @minimal
 link    .claude/statusline-command.sh @minimal
 # 自作スキルとそのエージェントは別リポジトリ claude-skills の install.sh がプラグインとして入れる
@@ -55,12 +53,10 @@ compose .claude/settings.json          claude-settings.json @minimal
 # Claude Code（追加プロファイル）: {profile} はローカル設定 claude-profiles に書いた名前ごとに展開する。
 # ~/.claude-<名前> を .envrc の CLAUDE_CONFIG_DIR で選ぶと、主プロファイルと別のアカウントで、同じ規定・ステータスライン・テーマ・エージェント・スキル・設定を使える
 link    .claude-{profile}/CLAUDE.md               .claude/CLAUDE.md @minimal
-link    .claude-{profile}/ARTIFACT.md             .claude/ARTIFACT.md @minimal
 link    .claude-{profile}/ASKING.md               .claude/ASKING.md @minimal
 link    .claude-{profile}/AWS.md                  .claude/AWS.md @minimal
 link    .claude-{profile}/COMMIT.md               .claude/COMMIT.md @minimal
 link    .claude-{profile}/DECIDE.md               .claude/DECIDE.md @minimal
-link    .claude-{profile}/DESIGN.md               .claude/DESIGN.md @minimal
 link    .claude-{profile}/DIAGRAM.md              .claude/DIAGRAM.md @minimal
 link    .claude-{profile}/EVIDENCE.md             .claude/EVIDENCE.md @minimal
 link    .claude-{profile}/HWWWN.md                .claude/HWWWN.md @minimal
@@ -70,7 +66,7 @@ link    .claude-{profile}/PRACTICE.md             .claude/PRACTICE.md @minimal
 link    .claude-{profile}/PREP.md                 .claude/PREP.md @minimal
 link    .claude-{profile}/REVIEW.md               .claude/REVIEW.md @minimal
 link    .claude-{profile}/RTK.md                  .claude/RTK.md @minimal
-link    .claude-{profile}/SPEC.md                 .claude/SPEC.md @minimal
+link    .claude-{profile}/SKILLS.md               .claude/SKILLS.md @minimal
 link    .claude-{profile}/TASKLIST.md             .claude/TASKLIST.md @minimal
 link    .claude-{profile}/statusline-command.sh   .claude/statusline-command.sh @minimal
 link    .claude-{profile}/themes/vivid.json       .claude/themes/vivid.json @minimal

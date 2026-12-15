@@ -4,16 +4,14 @@
 @MARKDOWN.md
 @HWWWN.md
 @DIAGRAM.md
-@ARTIFACT.md
 @DECIDE.md
 @ASKING.md
 @EVIDENCE.md
 @PRACTICE.md
 @ISSUE.md
-@SPEC.md
 @TASKLIST.md
-@DESIGN.md
 @REVIEW.md
 @AWS.md
 @COMMIT.md
 @RTK.md
+@SKILLS.md
