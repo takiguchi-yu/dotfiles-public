@@ -42,7 +42,7 @@ cd ~/git/dev/dotfiles-public
 
 | 入るもの | 入れ方 |
 | --- | --- |
-| fish・neovim・ripgrep・fd・node・gh・jq | Nix（`core.nix`） |
+| fish・neovim・ripgrep・fd・node・gh・jq・docker・docker-compose・colima | Nix（`core.nix`）。colima の VM は自動で起動しないので、使うときに `colima start` する。初回だけ `colima start --cpu 4 --memory 8` で起動する（`core.nix` の `services.colima` のコメント） |
 | fish・nvim・Ghostty・git・herdr・direnv・Claude Code（主プロファイルと追加プロファイル）の設定 | `links.txt` の `@minimal` の行をリンク。`settings.json` は公開分とローカル設定から合成 |
 | git のユーザー（既定・work・private） | 対話で聞いてローカル設定に書く |
 | Ghostty・フォント・rtk | `Brewfile.minimal` |
