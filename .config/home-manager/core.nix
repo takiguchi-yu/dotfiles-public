@@ -23,6 +23,14 @@
     # Docker CLI。デーモンは colima の VM で動かす（下の services.colima）
     docker
     docker-compose
+    # このリポジトリの commit 前検査（lefthook.yml）が gitleaks を呼ぶ
+    lefthook
+    gitleaks
+  ]
+  # ~/.local/bin/mmd2txt（Claude Code の diagram スキルが罫線の図を描く）が呼ぶ。
+  # 公式バイナリを取り込むので、配布物を確かめた環境だけに入れる
+  ++ pkgs.lib.optionals (pkgs.stdenv.hostPlatform.system == "aarch64-darwin") [
+    (pkgs.callPackage ./pkgs/mermaid-ascii.nix { })
   ]
   # LazyVim の言語 extras（typescript・json・yaml・markdown）の LSP を mason が npm で入れる。
   # 主に使う PC は asdf の node（~/.tool-versions）を使うので、zsh などで PATH の先に来ないよう最小構成だけに入れる

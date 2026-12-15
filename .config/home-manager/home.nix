@@ -8,19 +8,13 @@
   imports = [ ./core.nix ];
 
   home.packages = with pkgs; [
-    lefthook
     mysql84
     postgresql_18
     golangci-lint
     ollama
     python3
     pipx
-    gitleaks
     glow
-  ]
-  # 公式バイナリを取り込むので、配布物を確かめた環境だけに入れる
-  ++ pkgs.lib.optionals (pkgs.stdenv.hostPlatform.system == "aarch64-darwin") [
-    (pkgs.callPackage ./pkgs/mermaid-ascii.nix { })
   ];
 
   programs.java = {

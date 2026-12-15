@@ -23,7 +23,7 @@ link    .config/nvim @minimal
 link    .config/ghostty/config @minimal
 link    .config/herdr/config.toml @minimal
 link    .local/bin/cfav
-link    .local/bin/mmd2txt
+link    .local/bin/mmd2txt @minimal
 # herdr の default_shell は ~ も $HOME も展開しないので、herdr の PATH にある ~/.local/bin に fish を置き、名前だけで指す
 alias   .local/bin/fish                          .nix-profile/bin/fish  @minimal
 

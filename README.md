@@ -42,14 +42,14 @@ cd ~/git/dev/dotfiles-public
 
 | 入るもの | 入れ方 |
 | --- | --- |
-| fish・neovim・ripgrep・fd・node・gh・jq・docker・docker-compose・colima | Nix（`core.nix`）。colima の VM は自動で起動しないので、使うときに `colima start` する。初回だけ `colima start --cpu 4 --memory 8` で起動する（`core.nix` の `services.colima` のコメント） |
-| fish・nvim・Ghostty・git・herdr・direnv・Claude Code（主プロファイルと追加プロファイル）の設定 | `links.txt` の `@minimal` の行をリンク。`settings.json` は公開分とローカル設定から合成 |
+| fish・neovim・ripgrep・fd・node・gh・jq・docker・docker-compose・colima・lefthook・gitleaks・mermaid-ascii | Nix（`core.nix`）。mermaid-ascii（mmd2txt が使う）は Apple Silicon だけに入る。colima の VM は自動で起動しないので、使うときに `colima start` する。初回だけ `colima start --cpu 4 --memory 8` で起動する（`core.nix` の `services.colima` のコメント） |
+| fish・nvim・Ghostty・git・herdr・direnv・Claude Code（主プロファイルと追加プロファイル）の設定、mmd2txt | `links.txt` の `@minimal` の行をリンク。`settings.json` は公開分とローカル設定から合成 |
 | git のユーザー（既定・work・private） | 対話で聞いてローカル設定に書く |
 | Ghostty・フォント・rtk | `Brewfile.minimal` |
 | Claude Code | 公式のネイティブ版 |
 | 自作スキル・外部スキル | 通常と同じ手順 7・10 |
 
-`setup.sh` は、通常の手順 2 のうち git のユーザーと追加プロファイルの名前以外と、手順 8 を飛ばす。herdr の本体は手動で入れる。
+`setup.sh` は、通常の手順 2 のうち git のユーザーと追加プロファイルの名前以外を飛ばす。herdr の本体は手動で入れる。
 
 - `~/.claude/settings.json` が実体で既にあると合成を飛ばすので、新しい PC では先に退避しておく
 - rtk が無いと、`settings.json` の Bash のフックが失敗する

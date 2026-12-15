@@ -318,6 +318,7 @@ main_minimal() {
   home_manager_switch
   prepare_claude_skills
   compose_all
+  install_git_hooks
   install_brew_packages Brewfile.minimal
   ensure_claude_code
   install_claude_skills
