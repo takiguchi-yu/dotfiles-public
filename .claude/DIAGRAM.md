@@ -1,6 +1,6 @@
 ## 構造のある説明は、図を描いて本文と番号で結ぶ
 
-アーキテクチャ・仕組み・手順・状態を説明するときは、**頼まれていなくても図を描く**。描き方（道具・番号の振り方・完了条件）は `my:diagram` スキル、Artifact・HTML ページの図は `my:sumi-shu` スキルに従う（SKILLS.md）。`archify`・`html-plan` で出すよう頼まれたときは、そのスキルで描き、`my:sumi-shu` スキルの `theme/README.md` で配色を寄せる。
+アーキテクチャ・仕組み・手順・状態を説明するときは、頼まれていなくても図を描く。描き方（道具・番号の振り方・完了条件）は `my:diagram` スキル、Artifact・HTML ページの図は `my:sumi-shu` スキルに従う（SKILLS.md）。`archify`・`html-plan` で出すよう頼まれたときは、そのスキルで描き、`my:sumi-shu` スキルの `theme/README.md` で配色を寄せる。
 
 ### 描く条件
 
