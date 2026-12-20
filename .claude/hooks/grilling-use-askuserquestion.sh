@@ -4,8 +4,10 @@
 # 第三者スキルは編集しない方針なので、スキルではなくフックで差し込む。
 #
 # PostToolUse(Skill): スキルを読み込んだ直後の 1 巡目に効かせる。
-# UserPromptSubmit : 2 巡目以降はスキルを読み直さないため、セッションで grilling 系を
-#                    読み込んでいれば、利用者が答えるたびに同じ指示を差し込む。
+# UserPromptSubmit : 2 巡目以降はスキルを読み直さないため、セッションで grilling 系を読み込んでいて、
+#                    直前の応答の本文に質問ラウンド（❓ **Q1** …）を書いていたときだけ、同じ指示を差し込む。
+#                    AskUserQuestion への答えは UserPromptSubmit を起こさないので、正しく聞けている間は動かない。
+#                    本文に書いてしまったラウンドへの答えだけが対象で、grilling を終えた後の依頼には差し込まない。
 input=$(cat)
 event=$(printf '%s' "$input" | jq -r '.hook_event_name // empty')
 
@@ -25,6 +27,12 @@ case "$event" in
     else
       transcript=$(printf '%s' "$input" | jq -r '.transcript_path // empty')
       [ -f "$transcript" ] || exit 0
+      # 直前の応答（本流の assistant の最後の本文）に、grilling の書式のラウンドがあるか。
+      # 読むのは末尾 3000 行だけ（全体は数百 MB になる）。そこに本文が無ければ差し込まない。書きかけの行は fromjson? で飛ばす
+      last=$(tail -n 3000 "$transcript" | jq -Rn '
+        [inputs | fromjson? | select(.type == "assistant" and (.isSidechain | not))
+          | .message.content[]? | select(.type == "text") | .text] | last // ""')
+      printf '%s' "$last" | grep -q '❓ \*\*Q[0-9]' || exit 0
       # Skill ツール経由の呼び出し（"skill":"[plugin:]grilling"）と、スラッシュコマンドの記録
       # （"content":"<command-message>[plugin:]grilling</command-message>）の両方を見る。
       # どちらも JSON のキーと値の区切り（":"）を生のまま含めて探す。会話の本文やツールの出力に同じ文字列が
