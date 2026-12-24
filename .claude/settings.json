@@ -416,7 +416,6 @@
       "effortLevel": "medium"
     }
   },
-  "advisorModel": "opus",
   "voice": {
     "enabled": true,
     "mode": "hold"
