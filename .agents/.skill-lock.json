@@ -88,15 +88,6 @@
       "sourceUrl": "https://github.com/mattpocock/skills.git",
       "updatedAt": "2026-12-08T06:09:52.776Z"
     },
-    "find-skills": {
-      "installedAt": "2026-05-31T00:04:46.419Z",
-      "skillFolderHash": "76a98a285cb0434f3d39e1a873823556330e398b",
-      "skillPath": "skills/find-skills/SKILL.md",
-      "source": "vercel-labs/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/vercel-labs/skills.git",
-      "updatedAt": "2026-08-16T16:58:24.471Z"
-    },
     "frontend-design": {
       "installedAt": "2026-10-14T15:27:35.683Z",
       "pluginName": "example-skills",

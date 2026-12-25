@@ -219,18 +219,46 @@ link_home_manager_dir() {
 }
 
 # --- 5. 外部スキル ------------------------------------------------------------
+# skills CLI（npx skills）は skills.sh を使うので、組織のルールで使えない。GitHub から直接 clone して置く。
 restore_external_skills() {
-  local lock="$DOTFILES_DIR/.agents/.skill-lock.json" source agents skills
-  command -v npx >/dev/null || {
-    warn "npx が無いので外部スキルの復元を飛ばしました"
+  local lock="$DOTFILES_DIR/.agents/.skill-lock.json" work urls url name path dir
+  work="$(mktemp -d)"
+  urls="$(jq -r '[.skills[].sourceUrl] | unique[]' "$lock")"
+  info "外部スキルを GitHub から取得します"
+  for url in $urls; do
+    git clone --quiet --depth 1 "$url" "$work/$(external_skill_dir "$url")" &
+  done
+  wait
+  for url in $urls; do
+    dir="$work/$(external_skill_dir "$url")"
+    if [ ! -d "$dir" ]; then
+      warn "$url の復元に失敗しました"
+      continue
+    fi
+    while IFS=$'\t' read -r name path; do
+      install_external_skill "$name" "$dir/$(dirname "$path")"
+    done < <(jq -r --arg u "$url" '.skills | to_entries[] | select(.value.sourceUrl == $u) | [.key, .value.skillPath] | @tsv' "$lock")
+  done
+  rm -rf "$work"
+}
+
+# clone 先の名前。所有者まで含めて、同じ名前のリポジトリの衝突を避ける。
+external_skill_dir() { # <clone する URL>
+  printf '%s-%s\n' "$(basename "$(dirname "$1")")" "$(basename "$1" .git)"
+}
+
+# 実体は ~/.agents/skills に置き、Claude Code の各プロファイルからリンクする。
+install_external_skill() { # <スキル名> <clone したスキルのディレクトリ>
+  local name="$1" src="$2" dest="$HOME/.agents/skills/$1" config
+  if [ ! -f "$src/SKILL.md" ]; then
+    warn "$name が配布元に見つからないので、今あるものを残しました"
     return 0
-  }
-  agents="$(jq -r '.lastSelectedAgents | join(" ")' "$lock")"
-  for source in $(jq -r '[.skills[].source] | unique[]' "$lock"); do
-    skills="$(jq -r --arg s "$source" '[.skills | to_entries[] | select(.value.source == $s) | .key] | join(" ")' "$lock")"
-    info "外部スキルを入れます: $source ($skills)"
-    # shellcheck disable=SC2086
-    npx -y skills add "$source" -g -y -a $agents -s $skills || warn "$source の復元に失敗しました"
+  fi
+  mkdir -p "$dest"
+  rsync -a --delete "$src/" "$dest/"
+  for config in "$HOME/.claude" $(claude_profiles | sed "s|^|$HOME/.claude-|"); do
+    mkdir -p "$config/skills"
+    [ -e "$config/skills/$name" ] || ln -s "../../.agents/skills/$name" "$config/skills/$name"
   done
 }
 

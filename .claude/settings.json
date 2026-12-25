@@ -35,10 +35,15 @@
       "Bash(git checkout -- *)",
       "Bash(git checkout .)",
       "Bash(git restore .)",
-      "Bash(gh pr merge*)",
       "Read(//**/.env)",
       "Read(//**/.env.local)",
-      "Read(//**/.env.*.local)"
+      "Read(//**/.env.*.local)",
+      "WebFetch(domain:skills.sh)",
+      "WebFetch(domain:*.skills.sh)",
+      "Bash(npx skills*)",
+      "Bash(npx -y skills*)",
+      "Bash(npx --yes skills*)",
+      "Bash(curl *skills.sh*)"
     ],
     "ask": [
       "Bash(aws * delete-*)",
@@ -51,7 +56,9 @@
     ]
   },
   "model": "opus",
-  "skillOverrides": {},
+  "skillOverrides": {
+    "find-skills": "off"
+  },
   "hooks": {
     "PreToolUse": [
       {
