@@ -6,7 +6,6 @@
     "CLAUDE_CODE_ENABLE_TODO_TOOLS": "1"
   },
   "permissions": {
-    "defaultMode": "auto",
     "allow": [
       "Read",
       "Write",
@@ -53,7 +52,8 @@
       "Bash(aws s3 rb *)",
       "Bash(terraform apply*)",
       "Bash(terraform destroy*)"
-    ]
+    ],
+    "defaultMode": "auto"
   },
   "model": "opus",
   "skillOverrides": {
@@ -420,6 +420,9 @@
       "effortLevel": "medium"
     },
     "claude-sonnet-5-5": {
+      "effortLevel": "medium"
+    },
+    "claude-opus-5-6": {
       "effortLevel": "medium"
     }
   },
