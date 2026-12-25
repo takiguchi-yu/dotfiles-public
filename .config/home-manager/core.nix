@@ -70,6 +70,14 @@
 
       set fish_greeting ""
 
+      # Claude Code は herdr を画像の描ける端末と見なさず、会話の中の画像（貼り付け・Read・スクリーンショット）を出さない。
+      # herdr の中でだけ、描けると教える。描けない端末では枠だけになるので、値を受け継ぐもの（herdr から起動した VS Code など）では消す
+      if test "$TERM_PROGRAM" = herdr
+          set -gx CLAUDE_CODE_FORCE_TERMINAL_IMAGES 1
+      else
+          set --erase CLAUDE_CODE_FORCE_TERMINAL_IMAGES
+      end
+
       # ASDF configuration code
       if test -z $ASDF_DATA_DIR
           set _asdf_shims "$HOME/.asdf/shims"
