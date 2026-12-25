@@ -387,7 +387,8 @@ main() {
   cat <<'EOF'
 
 セットアップが終わりました。次の手順は手動です。
-  - twg / herdr の CLI を入れる（それぞれのスキルも一緒に入る）
+  - twg の CLI を入れる（スキルも一緒に入る）
+  - herdr の CLI を入れる（スキルは外部スキルとして入る）
   - claude CLI が無くて自作スキルを飛ばしたときは、CLI を入れて ./setup.sh を再実行する
   - 業務用の Claude Code 設定を ~/.config/dotfiles/local/claude-settings.json に書き、./setup.sh を再実行する
 EOF

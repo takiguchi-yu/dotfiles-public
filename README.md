@@ -25,7 +25,8 @@ cd ~/git/dev/dotfiles-public
 
 次は手動で行う。
 
-- twg / herdr の CLI を入れる（それぞれのスキルも一緒に入る）
+- twg の CLI を入れる（スキルも一緒に入る）
+- herdr の CLI を入れる（スキルは手順 10 の外部スキルとして入る）
 - 業務用の Claude Code 設定を `~/.config/dotfiles/local/claude-settings.json` に書き、`./setup.sh` を再実行する
 
 リポジトリを別の場所に置くときは、`DOTFILES_DIR`（claude-skills は `CLAUDE_SKILLS_DIR`）にそのパスを入れてから実行する。
