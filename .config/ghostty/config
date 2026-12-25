@@ -11,6 +11,12 @@ keybind = super+z=text:\x1f
 #theme = Moonfly
 theme = GitHub Dark Default
 
+# 背景画像。公開リポジトリなので画像はリポジトリに入れず、各 PC の ~/Pictures に置く（無ければ画像なしで起動する）
+# 文字が読めるよう、テーマの背景色に混ぜて薄くする（1 未満で背景色と混ざる）
+background-image = ~/Pictures/wallpaper.jpg
+background-image-opacity = 0.15
+background-image-fit = cover
+
 # 日本語対応フォント(Monaspace系 + IBM Plex Sans JPの合成フォント)
 font-family = "Moralerspace Neon"
 font-size = 14
