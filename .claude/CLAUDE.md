@@ -10,6 +10,7 @@
 @PRACTICE.md
 @ISSUE.md
 @TASKLIST.md
+@PARALLEL.md
 @REVIEW.md
 @AWS.md
 @COMMIT.md

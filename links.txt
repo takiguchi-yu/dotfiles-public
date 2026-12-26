@@ -38,6 +38,7 @@ link    .claude/EVIDENCE.md @minimal
 link    .claude/HWWWN.md @minimal
 link    .claude/ISSUE.md @minimal
 link    .claude/MARKDOWN.md @minimal
+link    .claude/PARALLEL.md @minimal
 link    .claude/PRACTICE.md @minimal
 link    .claude/PREP.md @minimal
 link    .claude/REVIEW.md @minimal
@@ -62,6 +63,7 @@ link    .claude-{profile}/EVIDENCE.md             .claude/EVIDENCE.md @minimal
 link    .claude-{profile}/HWWWN.md                .claude/HWWWN.md @minimal
 link    .claude-{profile}/ISSUE.md                .claude/ISSUE.md @minimal
 link    .claude-{profile}/MARKDOWN.md             .claude/MARKDOWN.md @minimal
+link    .claude-{profile}/PARALLEL.md             .claude/PARALLEL.md @minimal
 link    .claude-{profile}/PRACTICE.md             .claude/PRACTICE.md @minimal
 link    .claude-{profile}/PREP.md                 .claude/PREP.md @minimal
 link    .claude-{profile}/REVIEW.md               .claude/REVIEW.md @minimal
