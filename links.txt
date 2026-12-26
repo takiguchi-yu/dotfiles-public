@@ -45,6 +45,7 @@ link    .claude/REVIEW.md @minimal
 link    .claude/RTK.md @minimal
 link    .claude/SKILLS.md @minimal
 link    .claude/TASKLIST.md @minimal
+link    .claude/WORKTREE.md @minimal
 link    .claude/statusline-command.sh @minimal
 # 自作スキルとそのエージェントは別リポジトリ claude-skills の install.sh がプラグインとして入れる
 each    .claude/hooks @minimal
@@ -70,6 +71,7 @@ link    .claude-{profile}/REVIEW.md               .claude/REVIEW.md @minimal
 link    .claude-{profile}/RTK.md                  .claude/RTK.md @minimal
 link    .claude-{profile}/SKILLS.md               .claude/SKILLS.md @minimal
 link    .claude-{profile}/TASKLIST.md             .claude/TASKLIST.md @minimal
+link    .claude-{profile}/WORKTREE.md             .claude/WORKTREE.md @minimal
 link    .claude-{profile}/statusline-command.sh   .claude/statusline-command.sh @minimal
 link    .claude-{profile}/themes/vivid.json       .claude/themes/vivid.json @minimal
 # 手で置いたエージェントとスキル（外部スキルを含む）は、ディレクトリごと主プロファイルを指して共有する（自作のものはプラグインで、プロファイルごとに入れる）

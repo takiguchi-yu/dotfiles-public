@@ -11,6 +11,7 @@
 @ISSUE.md
 @TASKLIST.md
 @PARALLEL.md
+@WORKTREE.md
 @REVIEW.md
 @AWS.md
 @COMMIT.md
