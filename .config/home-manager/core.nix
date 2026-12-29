@@ -7,7 +7,7 @@
 }:
 
 # どの PC にも入れる最小構成（setup.sh --minimal はこれだけを入れる）。home.nix がこれに足す。
-# nodejs だけは最小構成の PC に限る（home.packages のコメント）。
+# nodejs と uv だけは最小構成の PC に限る（home.packages のコメント）。
 {
   home.username = username;
   home.homeDirectory = homeDirectory;
@@ -33,8 +33,12 @@
     (pkgs.callPackage ./pkgs/mermaid-ascii.nix { })
   ]
   # LazyVim の言語 extras（typescript・json・yaml・markdown）の LSP を mason が npm で入れる。
-  # 主に使う PC は asdf の node（~/.tool-versions）を使うので、zsh などで PATH の先に来ないよう最小構成だけに入れる
-  ++ pkgs.lib.optionals (profile == "minimal") [ pkgs.nodejs ];
+  # uv は Claude Code の plan-deck スキルが、スライドと台帳を組むスクリプトの実行に使う。
+  # 主に使う PC は asdf の node と uv（~/.tool-versions）を使うので、zsh などで PATH の先に来ないよう最小構成だけに入れる
+  ++ pkgs.lib.optionals (profile == "minimal") [
+    pkgs.nodejs
+    pkgs.uv
+  ];
 
   # シェルに依存しない PATH の追加
   home.sessionPath = [
