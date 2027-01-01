@@ -30,9 +30,11 @@
 
 ### 片付け
 
-時機は、PR のマージを見届けたときと、新しく作る前。対象は `.claude/worktrees/` の中だけ。次をすべて満たすものを、聞かずに消して報告する。
+時機は、マージを見届けたときと、新しく作る前。対象は `.claude/worktrees/` の中だけ。次をすべて満たすものを、聞かずに消して報告する。
 
-- `gh pr list --head <ブランチ名> --state merged --json headRefOid` の値が、worktree の HEAD と一致する
+- マージ済み。次のどちらかで確かめる
+  - PR でマージした: `gh pr list --head <ブランチ名> --state merged --json headRefOid` の値が、worktree の HEAD と一致する
+  - 手元でマージした: `git merge-base --is-ancestor <ブランチ名> origin/<デフォルトブランチ>` が成功し、`git reflog show <ブランチ名>` が 2 行以上ある（1 行なら、作ったばかりでまだコミットが無い）
 - `git status --porcelain` の出力が空
 - ロックされておらず、`lsof -a -d cwd -Fn` にそのパスが無い
 
